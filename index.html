@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calybre Business Dashboard</title>
+  <!-- This line imports Tailwind CSS to make the app mobile-friendly automatically -->
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 font-sans text-slate-800 pb-10">
+
+  <!-- Application Header -->
+  <header class="bg-indigo-600 text-white p-4 shadow-md sticky top-0 z-10">
+    <div class="max-w-md mx-auto flex justify-between items-center">
+      <h1 class="font-bold text-lg">Calybre Dashboard</h1>
+      <span class="text-xs bg-indigo-800 px-2 py-1 rounded-full">Beta V1</span>
+    </div>
+  </header>
+
+  <!-- Main Content Area (Restricted to mobile width for easy viewing) -->
+  <main class="max-w-md mx-auto p-4 space-y-4">
+
+    <!-- Business Tier Selector -->
+    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+      <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Select Business Size</label>
+      <select id="tierSelect" onchange="switchTier()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+        <option value="micro">Micro-Trader (e.g., Food Stall)</option>
+        <option value="sme">Medium SME (Sabah Products)</option>
+        <option value="matured">Matured Business (Retail/F&B)</option>
+      </select>
+    </div>
+
+    <!-- TIER 1: MICRO-TRADER DASHBOARD -->
+    <div id="microView" class="space-y-4">
+      
+      <!-- Daily Cash Tracker Calculator -->
+      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-3">
+        <h2 class="font-bold text-slate-700 text-base flex items-center gap-2">📊 Daily Cash Tracker</h2>
+        
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Today's Sales (RM)</label>
+          <input type="number" id="salesInput" placeholder="0.00" oninput="calculateProfit()" class="w-full border border-slate-300 rounded-lg p-2 text-base focus:ring-2 focus:ring-indigo-500">
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Ingredients/Expenses (RM)</label>
+          <input type="number" id="expensesInput" placeholder="0.00" oninput="calculateProfit()" class="w-full border border-slate-300 rounded-lg p-2 text-base focus:ring-2 focus:ring-indigo-500">
+        </div>
+
+        <div class="bg-indigo-50 p-3 rounded-lg flex justify-between items-center border border-indigo-100 mt-2">
+          <span class="text-sm font-semibold text-indigo-900">Net Profit:</span>
+          <span id="profitDisplay" class="text-lg font-bold text-indigo-600">RM 0.00</span>
+        </div>
+      </div>
+
+      <!-- One-Tap AI Prompt Generator -->
+      <div class="bg-gradient-to-r from-purple-600 to-indigo-600 text-white p-4 rounded-xl shadow-md space-y-2">
+        <h3 class="font-bold text-sm">✨ AI WhatsApp Promo Generator</h3>
+        <p class="text-xs text-purple-100">Instantly generate a marketing prompt for your AI tool based on your business.</p>
+        <div>
+            <label class="block text-xs font-medium text-purple-100 mb-1">What is your best seller today?</label>
+            <input type="text" id="topSellerInput" placeholder="e.g. Nasi Lemak Paru" class="w-full text-slate-800 border border-slate-300 rounded-lg p-2 text-sm mb-2">
+        </div>
+        <button onclick="generateAIPrompt()" class="w-full bg-white text-indigo-600 font-bold py-2.5 rounded-lg text-sm shadow hover:bg-slate-50 transition active:scale-95">
+          Copy Prompt for ChatGPT
+        </button>
+      </div>
+    </div>
+
+    <!-- TIER 2: SME PLACEHOLDER (Hidden by default) -->
+    <div id="smeView" class="hidden bg-white p-6 rounded-xl shadow-sm border border-slate-200 text-center">
+      <h2 class="text-sm font-bold text-slate-700">Medium SME View</h2>
+      <p class="text-xs text-slate-500 mt-1">This module tracks product costs (COGS), consignment inventory, and raw material alerts.</p>
+    </div>
+
+    <!-- TIER 3: MATURED BIZ PLACEHOLDER (Hidden by default) -->
+    <div id="maturedView" class="hidden bg-white p-6 rounded-xl shadow-sm border border-slate-200 text-center">
+      <h2 class="text-sm font-bold text-slate-700">Matured Business View</h2>
+      <p class="text-xs text-slate-500 mt-1">This module tracks multi-channel revenue, fixed overheads, and staff peak hours.</p>
+    </div>
+
+  </main>
+
+  <!-- Javascript: The logic that makes the math and buttons work -->
+  <script>
+    // Feature 1: Auto-calculate profit when numbers are typed
+    function calculateProfit() {
+      const sales = parseFloat(document.getElementById('salesInput').value) || 0;
+      const expenses = parseFloat(document.getElementById('expensesInput').value) || 0;
+      const profit = sales - expenses;
+
+      const profitDisplay = document.getElementById('profitDisplay');
+      profitDisplay.textContent = `RM ${profit.toFixed(2)}`;
+
+      if (profit < 0) {
+        profitDisplay.className = "text-lg font-bold text-red-600";
+      } else {
+        profitDisplay.className = "text-lg font-bold text-indigo-600";
+      }
+    }
+
+    // Feature 2: Hide and show modules based on selected business tier
+    function switchTier() {
+      const tier = document.getElementById('tierSelect').value;
+      
+      document.getElementById('microView').classList.add('hidden');
+      document.getElementById('smeView').classList.add('hidden');
+      document.getElementById('maturedView').classList.add('hidden');
+
+      if (tier === 'micro') {
+        document.getElementById('microView').classList.remove('hidden');
+      } else if (tier === 'sme') {
+        document.getElementById('smeView').classList.remove('hidden');
+      } else if (tier === 'matured') {
+        document.getElementById('maturedView').classList.remove('hidden');
+      }
+    }
+
+    // Feature 3: Create the AI prompt and copy it to the user's clipboard
+    function generateAIPrompt() {
+      const item = document.getElementById('topSellerInput').value || "my signature product";
+      const promptText = `Act as a friendly digital marketer in Sabah. Write a short, engaging WhatsApp broadcast message promoting my ${item} for tomorrow morning. Keep it under 50 words and include a call to action asking customers to reply to pre-order.`;
+
+      navigator.clipboard.writeText(promptText).then(() => {
+        alert("✅ AI Prompt Copied!\n\nYou can now open ChatGPT or Gemini and paste this in.");
+      });
+    }
+  </script>
+</body>
+</html>
